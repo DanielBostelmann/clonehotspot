@@ -1,0 +1,15 @@
+﻿# Kiro internals
+.kiro/
+.agents/
+
+# Raw proprietary bundles captured during RE (kept out of the repo)
+**/js/
+*.map
+
+# Node
+node_modules/
+.next/
+dist/
+*.log
+.env
+.env.*

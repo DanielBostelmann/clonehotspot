@@ -1,0 +1,395 @@
+openapi: 3.1.0
+info:
+  title: New Hotspot — API observada (engenharia reversa)
+  version: "8.0.3"
+  description: >
+    Contrato reconstruído por observação de tráfego autorizado em
+    hotspot.myvpn.com.br. Cobre endpoints confirmados; schemas podem ter
+    campos adicionais não observados. Autenticação admin por cookie de sessão.
+servers:
+  - url: https://hotspot.myvpn.com.br
+tags:
+  - name: auth
+  - name: admin
+  - name: portal
+  - name: public
+  - name: super-admin
+paths:
+  /api/auth/login:
+    post:
+      tags: [auth]
+      summary: Login por e-mail/senha
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email: { type: string }
+                password: { type: string, format: password }
+                remember: { type: boolean }
+      responses:
+        "200": { description: Sessão criada (cookie) }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+  /api/auth/status:
+    get: { tags: [auth], summary: Estado da sessão, responses: { "200": { description: ok } } }
+  /api/auth/google/start:
+    get: { tags: [auth], summary: Início do OAuth Google, responses: { "302": { description: redirect } } }
+  /api/auth/setup:
+    post: { tags: [auth], summary: Setup inicial (primeiro acesso), responses: { "200": { description: ok } } }
+  /api/auth/resend-verification:
+    post: { tags: [auth], summary: Reenviar verificação, responses: { "200": { description: ok } } }
+
+  /api/admin/dashboard:
+    get:
+      tags: [admin]
+      security: [{ sessionCookie: [] }]
+      summary: Métricas e listas do dashboard
+      responses: { "200": { description: ok }, "401": { $ref: "#/components/responses/Unauthorized" } }
+  /api/admin/evolution:
+    get: { tags: [admin], security: [{ sessionCookie: [] }], summary: Série temporal, responses: { "200": { description: ok } } }
+  /api/admin/finance:
+    get:
+      tags: [admin]
+      security: [{ sessionCookie: [] }]
+      summary: Relatório financeiro
+      parameters:
+        - { name: range, in: query, schema: { type: string, enum: [day, month, year] } }
+        - { name: chartMonth, in: query, schema: { type: string, example: "2026-12" } }
+      responses: { "200": { description: ok } }
+  /api/admin/notifications:
+    get: { tags: [admin], security: [{ sessionCookie: [] }], summary: Notificações, responses: { "200": { description: ok } } }
+  /api/admin/announcements/next:
+    get: { tags: [admin], security: [{ sessionCookie: [] }], summary: Próximo anúncio, responses: { "200": { description: ok } } }
+  /api/admin/branding:
+    get: { tags: [admin], security: [{ sessionCookie: [] }], summary: Marca/tema, responses: { "200": { description: ok } } }
+  /api/admin/profile:
+    get: { tags: [admin], security: [{ sessionCookie: [] }], summary: Perfil do tenant, responses: { "200": { description: ok } } }
+  /api/admin/support-contact:
+    get: { tags: [admin], security: [{ sessionCookie: [] }], summary: Contato de suporte, responses: { "200": { description: ok } } }
+
+  /api/admin/plans:
+    get:
+      tags: [admin]
+      security: [{ sessionCookie: [] }]
+      summary: Lista planos (+ routers)
+      responses:
+        "200":
+          description: ok
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  plans: { type: array, items: { $ref: "#/components/schemas/Plan" } }
+                  routers: { type: array, items: { $ref: "#/components/schemas/RouterRef" } }
+    post:
+      tags: [admin]
+      security: [{ sessionCookie: [] }]
+      summary: Cria plano
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/PlanInput" }
+      responses:
+        "201":
+          description: criado
+          content:
+            application/json:
+              schema: { type: object, properties: { plan: { $ref: "#/components/schemas/Plan" } } }
+  /api/admin/plans/{id}:
+    delete:
+      tags: [admin]
+      security: [{ sessionCookie: [] }]
+      summary: Exclui plano (soft delete / archive)
+      parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+      responses:
+        "200":
+          description: ok
+          content:
+            application/json:
+              schema: { type: object, properties: { ok: { type: boolean }, archivedAt: { type: string, format: date-time } } }
+
+  /api/admin/vouchers:
+    get:
+      tags: [admin]
+      security: [{ sessionCookie: [] }]
+      summary: Lista vouchers/lotes
+      parameters:
+        - { name: routerId, in: query, schema: { type: string } }
+        - { name: status, in: query, schema: { type: string, enum: [unused, used, expired] } }
+      responses: { "200": { description: ok } }
+    post:
+      tags: [admin]
+      security: [{ sessionCookie: [] }]
+      summary: Gera lote de vouchers
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [routerId, planId, quantity, voucherAuthMode, voucherDefaultPassword]
+              properties:
+                routerId: { type: string }
+                planId: { type: string }
+                quantity: { type: integer, minimum: 1 }
+                prefix: { type: string }
+                voucherAuthMode: { type: string, example: "code_only" }
+                voucherDefaultPassword: { type: string }
+      responses:
+        "200":
+          description: ok
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean }
+                  count: { type: integer }
+                  provisioned: { type: boolean }
+                  vouchers: { type: array, items: { $ref: "#/components/schemas/Voucher" } }
+  /api/admin/vouchers/{id}:
+    delete:
+      tags: [admin]
+      security: [{ sessionCookie: [] }]
+      summary: Exclui voucher (hard delete; remove da RB)
+      parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+      responses: { "200": { description: ok, content: { application/json: { schema: { type: object, properties: { ok: { type: boolean } } } } } } }
+  /api/admin/vouchers/sync:
+    post: { tags: [admin], security: [{ sessionCookie: [] }], summary: Sincroniza vouchers com a RB, responses: { "200": { description: ok } } }
+  /api/admin/vouchers/expire:
+    post: { tags: [admin], security: [{ sessionCookie: [] }], summary: Expira vouchers, responses: { "200": { description: ok } } }
+  /api/admin/vouchers/print-direct:
+    post: { tags: [admin], security: [{ sessionCookie: [] }], summary: Impressão direta, responses: { "200": { description: ok } } }
+
+  /api/admin/clients:
+    get: { tags: [admin], security: [{ sessionCookie: [] }], summary: Lista clientes, responses: { "200": { description: ok } } }
+  /api/admin/clients/history:
+    get: { tags: [admin], security: [{ sessionCookie: [] }], summary: Histórico de clientes, responses: { "200": { description: ok } } }
+
+  /api/admin/routers:
+    get: { tags: [admin], security: [{ sessionCookie: [] }], summary: Lista RBs + config de plataforma, responses: { "200": { description: ok } } }
+  /api/admin/routers/{id}/monitor:
+    get:
+      tags: [admin]
+      security: [{ sessionCookie: [] }]
+      parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+      summary: Monitoramento de uma RB
+      responses: { "200": { description: ok } }
+  /api/admin/routers/vpn-status:
+    get: { tags: [admin], security: [{ sessionCookie: [] }], summary: Status do hub VPN, responses: { "200": { description: ok } } }
+
+  /api/admin/point/settings:
+    get: { tags: [admin], security: [{ sessionCookie: [] }], summary: Config do PDV (toggles), responses: { "200": { description: ok } } }
+  /api/admin/point/devices:
+    get: { tags: [admin], security: [{ sessionCookie: [] }], summary: Maquininhas Mercado Pago, responses: { "200": { description: ok } } }
+  /api/admin/wifi-qr:
+    get: { tags: [admin], security: [{ sessionCookie: [] }], summary: Config do QR Wi-Fi, responses: { "200": { description: ok } } }
+  /api/admin/subscription:
+    get: { tags: [admin], security: [{ sessionCookie: [] }], summary: Assinatura do tenant, responses: { "200": { description: ok } } }
+  /api/admin/subscription/trial:
+    get: { tags: [admin], security: [{ sessionCookie: [] }], summary: Trial, responses: { "200": { description: ok } } }
+  /api/admin/staff:
+    get: { tags: [admin], security: [{ sessionCookie: [] }], summary: Atendentes, responses: { "200": { description: ok } } }
+  /api/admin/logs:
+    get: { tags: [admin], security: [{ sessionCookie: [] }], summary: Logs de provisionamento, responses: { "200": { description: ok } } }
+  /api/admin/tutorials:
+    get: { tags: [admin], security: [{ sessionCookie: [] }], summary: Tutoriais, responses: { "200": { description: ok } } }
+
+  /api/super-admin/global-settings:
+    get:
+      tags: [super-admin]
+      security: [{ sessionCookie: [] }]
+      summary: Config global (só super-admin)
+      responses:
+        "200": { description: ok }
+        "403": { description: "Acesso exclusivo de super administrador." }
+
+  /api/payments:
+    post:
+      tags: [portal]
+      summary: Cria pagamento do cliente final (Pix/cartão)
+      parameters: [{ name: t, in: query, required: true, description: tenantId, schema: { type: string } }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [planId, name, phone, cpfCnpj, paymentMethod]
+              properties:
+                planId: { type: string }
+                name: { type: string }
+                phone: { type: string }
+                cpfCnpj: { type: string }
+                mac: { type: string }
+                ip: { type: string }
+                linkLogin: { type: string }
+                linkOrig: { type: string }
+                hotspotId: { type: string }
+                routerId: { type: string }
+                tenantId: { type: string }
+                paymentMethod: { type: string, enum: [pix, credit_card] }
+                email: { type: string }
+                cardNumber: { type: string }
+                cardHolderName: { type: string }
+                cardExpiryMonth: { type: string }
+                cardExpiryYear: { type: string }
+                cardCvv: { type: string }
+                cardPostalCode: { type: string }
+                cardAddressNumber: { type: string }
+      responses:
+        "200":
+          description: ok
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  payment:
+                    type: object
+                    properties:
+                      id: { type: string }
+                      qrCodePayload: { type: string }
+                      clientToken: { type: string }
+                      preauthBlocked: { type: boolean }
+  /api/payments/status/{id}:
+    get:
+      tags: [portal]
+      summary: Polling do status do pagamento/sessão
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+        - { name: token, in: query, schema: { type: string } }
+      responses: { "200": { description: ok } }
+  /api/portal/preauth:
+    post:
+      tags: [portal]
+      summary: Libera acesso no MikroTik antes da confirmação
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [paymentId, mac, ip]
+              properties:
+                paymentId: { type: string }
+                mac: { type: string }
+                ip: { type: string }
+      responses: { "200": { description: ok } }
+  /api/portal/active-session:
+    get:
+      tags: [portal]
+      parameters:
+        - { name: mac, in: query, schema: { type: string } }
+        - { name: t, in: query, schema: { type: string } }
+      summary: Sessão ativa / bloqueio
+      responses: { "200": { description: ok } }
+  /api/portal/client-base:
+    get: { tags: [portal], summary: Auth por base de clientes, responses: { "200": { description: ok } } }
+  /api/portal/voucher-used:
+    post: { tags: [portal], summary: Marca voucher usado, responses: { "200": { description: ok } } }
+  /api/portal/qr:
+    get: { tags: [portal], summary: QR do portal, responses: { "200": { description: ok } } }
+
+  /api/public/checkout:
+    post: { tags: [public], summary: Checkout de assinatura da plataforma, responses: { "200": { description: ok } } }
+  /api/public/checkout/status:
+    get: { tags: [public], summary: Status do checkout, responses: { "200": { description: ok } } }
+  /api/public/subscription-plans:
+    get: { tags: [public], summary: Planos de assinatura da plataforma, responses: { "200": { description: ok } } }
+  /api/public/cep:
+    get: { tags: [public], summary: Consulta CEP, responses: { "200": { description: ok } } }
+  /api/public/funnel:
+    post: { tags: [public], summary: Tracking de funil, responses: { "200": { description: ok } } }
+  /api/public/promo/lead:
+    post: { tags: [public], summary: Captura de lead, responses: { "200": { description: ok } } }
+
+# Schemas completos em docs/modelo-de-dados.md
+components:
+  securitySchemes:
+    sessionCookie:
+      type: apiKey
+      in: cookie
+      name: session
+  responses:
+    Unauthorized:
+      description: Não autorizado
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error: { type: string, example: "Nao autorizado" }
+  schemas:
+    RouterRef:
+      type: object
+      properties:
+        id: { type: string }
+        name: { type: string }
+        active: { type: boolean }
+    Plan:
+      type: object
+      properties:
+        id: { type: string }
+        tenantId: { type: string }
+        name: { type: string }
+        description: { type: string }
+        priceCents: { type: integer }
+        durationMin: { type: integer }
+        downloadKbps: { type: integer }
+        uploadKbps: { type: integer }
+        deviceLimit: { type: integer }
+        validityDays: { type: integer, nullable: true }
+        planType: { type: string }
+        dataLimitMb: { type: integer, nullable: true }
+        cardColor: { type: string }
+        badge: { type: string }
+        featured: { type: boolean }
+        isCourtesy: { type: boolean }
+        showOnPortal: { type: boolean }
+        showSpeedOnPortal: { type: boolean }
+        networkScope: { type: string }
+        active: { type: boolean }
+        position: { type: integer }
+        archivedAt: { type: string, format: date-time, nullable: true }
+    PlanInput:
+      type: object
+      required: [name, priceCents, durationMin]
+      properties:
+        name: { type: string }
+        description: { type: string }
+        priceCents: { type: integer }
+        durationMin: { type: integer }
+        downloadKbps: { type: integer }
+        uploadKbps: { type: integer }
+        deviceLimit: { type: integer }
+        planType: { type: string }
+        networkScope: { type: string }
+        cardColor: { type: string }
+        badge: { type: string }
+        featured: { type: boolean }
+        isCourtesy: { type: boolean }
+        active: { type: boolean }
+        showOnPortal: { type: boolean }
+        showSpeedOnPortal: { type: boolean }
+    Voucher:
+      type: object
+      properties:
+        id: { type: string }
+        tenantId: { type: string }
+        routerId: { type: string }
+        planId: { type: string }
+        username: { type: string, description: "código de 7 caracteres" }
+        password: { type: string }
+        authMode: { type: string }
+        status: { type: string, enum: [unused, used, expired] }
+        batchId: { type: string }
+        saleOrigin: { type: string }
+        isCourtesy: { type: boolean }
+        provisioned: { type: boolean }
+        createdAt: { type: string, format: date-time }

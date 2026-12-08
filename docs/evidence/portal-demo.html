@@ -1,0 +1,851 @@
+﻿<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate, max-age=0">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<title>Demo Hotspot - WiFi</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:linear-gradient(160deg,#eef7ff 0%,#f8fbff 48%,#eef6ff 100%);min-height:100vh;color:#0f172a;padding-bottom:160px}
+.hdr{text-align:center;padding:20px 16px 12px;background:rgba(255,255,255,0.88);border-bottom:1px solid rgba(37,99,235,0.12);position:sticky;top:0;z-index:20}
+.hdr img{max-width:190px;max-height:76px;object-fit:contain;display:block;margin:0 auto}
+.hdr p{color:#475569;font-size:14px;margin:8px 0 0;line-height:1.4}
+.secure-pill{display:inline-flex;align-items:center;gap:6px;border:1px solid #bbf7d0;border-radius:999px;padding:7px 14px;color:#15803d;background:#f0fdf4;font-size:13px;font-weight:700;margin-top:10px}
+.sec-hd{display:-webkit-box;display:-ms-flexbox;display:flex;-webkit-box-align:center;-ms-flex-align:center;align-items:center;-webkit-box-pack:center;-ms-flex-pack:center;justify-content:center;gap:14px;padding:18px 16px 0}
+.sec-hd h2{font-size:19px;font-weight:900;color:#0f172a;text-transform:uppercase;letter-spacing:.04em;white-space:nowrap}
+.sec-line{width:44px;height:3px;background:#2563eb;border-radius:3px;-webkit-box-flex:0;-ms-flex-negative:0;flex-shrink:0}
+.sec-sub{text-align:center;color:#64748b;font-size:13px;padding:6px 16px 10px}
+.carousel-wrap{position:relative}
+.plan-list{display:-webkit-box;display:-ms-flexbox;display:flex;gap:14px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding:4px 44px 24px;scroll-snap-type:x mandatory}
+.plan-list::-webkit-scrollbar{display:none}
+.plan-card{-webkit-box-flex:0;-ms-flex:0 0 220px;flex:0 0 220px;scroll-snap-align:center;position:relative;border:1.5px solid #e2e8f0;border-radius:18px;background:#fff;padding:28px 16px 18px;text-align:center;box-shadow:0 2px 12px rgba(15,46,93,.08);cursor:pointer;display:-webkit-box;display:-ms-flexbox;display:flex;-webkit-box-orient:vertical;-webkit-box-direction:normal;-ms-flex-direction:column;flex-direction:column;-webkit-box-align:center;-ms-flex-align:center;align-items:center;gap:6px;transition:background .18s,border-color .18s,box-shadow .18s}
+.plan-card.sel{background:#2563eb!important;border-color:#2563eb;box-shadow:0 8px 28px rgba(37,99,235,.38)}
+.plan-card.sel .plan-wifi{color:#fff!important}
+.plan-card.sel .plan-name{color:#fff}
+.plan-card.sel .plan-sub{color:rgba(255,255,255,.8)}
+.plan-card.sel .plan-div{background:rgba(255,255,255,.35)}
+.plan-card.sel .plan-price{color:#fff!important}
+.plan-card.sel .plan-btn{background:#fff;color:#2563eb;border-color:transparent}
+.plan-card.sel .plan-badge{background:rgba(255,255,255,.22)!important;color:#fff!important}
+.plan-badge{position:absolute;top:0;left:50%;-webkit-transform:translateX(-50%);transform:translateX(-50%);color:#fff;font-size:9px;font-weight:800;padding:4px 12px;border-radius:0 0 10px 10px;letter-spacing:.07em;text-transform:uppercase;white-space:nowrap}
+.plan-wifi{display:-webkit-box;display:-ms-flexbox;display:flex;-webkit-box-align:center;-ms-flex-align:center;align-items:center;-webkit-box-pack:center;-ms-flex-pack:center;justify-content:center;margin-top:8px}
+.plan-name{font-size:20px;font-weight:900;text-transform:uppercase;color:#0f172a}
+.plan-sub{font-size:13px;color:#64748b}
+.plan-div{width:44px;height:2px;background:#e2e8f0;border-radius:2px;margin:4px 0}
+.plan-price{font-size:32px;font-weight:900;line-height:1}
+.plan-btn{display:block;width:100%;border:2px solid #2563eb;border-radius:10px;padding:11px;color:#2563eb;background:#fff;font-size:14px;font-weight:700;margin-top:8px;font-family:inherit;transition:background .18s,color .18s}
+.arrow{position:absolute;top:50%;-webkit-transform:translateY(-50%) translateY(-12px);transform:translateY(-50%) translateY(-12px);width:40px;height:40px;border:none;border-radius:50%;background:#fff;box-shadow:0 4px 14px rgba(15,46,93,.15);cursor:pointer;font-size:24px;display:-webkit-box;display:-ms-flexbox;display:flex;-webkit-box-align:center;-ms-flex-align:center;align-items:center;-webkit-box-pack:center;-ms-flex-pack:center;justify-content:center;color:#0f172a;z-index:2;line-height:1}
+.arrow-l{left:2px}
+.arrow-r{right:2px}
+.paybar{position:fixed;left:12px;right:12px;bottom:10px;z-index:30;background:rgba(255,255,255,0.97);border:1px solid rgba(37,99,235,.16);border-radius:14px;padding:12px;box-shadow:0 8px 32px rgba(15,46,93,.18);display:-webkit-box;display:-ms-flexbox;display:flex;-webkit-box-orient:vertical;-webkit-box-direction:normal;-ms-flex-direction:column;flex-direction:column;-webkit-box-align:center;-ms-flex-align:center;align-items:center;gap:10px;max-width:900px;margin:0 auto}
+.paybar-info{text-align:center}
+.paybar-info small{display:block;font-size:12px;color:#64748b}
+.paybar-info strong{display:block;font-size:14px;font-weight:700;color:#0f172a;margin-top:2px}
+.paybar-btns{display:-webkit-box;display:-ms-flexbox;display:flex;gap:8px;width:100%}
+.pay-btn{-webkit-box-flex:1;-ms-flex:1;flex:1;display:-webkit-inline-box;display:-ms-inline-flexbox;display:inline-flex;-webkit-box-align:center;-ms-flex-align:center;align-items:center;-webkit-box-pack:center;-ms-flex-pack:center;justify-content:center;gap:7px;min-height:52px;border:none;border-radius:12px;font-size:13px;font-weight:700;color:#fff;cursor:pointer;letter-spacing:.02em;font-family:inherit}
+.pay-pix{background:#15b883}
+.pay-card{background:#1678f2}
+.pay-vchr{background:#7c3aed}
+.scr{display:none;max-width:480px;margin:0 auto;padding:16px}
+.scr.on{display:block}
+.co-card{background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:22px;box-shadow:0 8px 24px rgba(15,46,93,.09)}
+.co-card h2{font-size:22px;font-weight:900;color:#0f172a;margin-bottom:4px}
+.co-card .sub{font-size:14px;color:#64748b;margin-bottom:14px}
+.plan-sum{display:-webkit-box;display:-ms-flexbox;display:flex;-webkit-box-pack:justify;-ms-flex-pack:justify;justify-content:space-between;-webkit-box-align:center;-ms-flex-align:center;align-items:center;background:#f0f9ff;border:1px solid #bae6fd;border-radius:10px;padding:10px 14px;margin-bottom:14px}
+.plan-sum span{font-weight:700;color:#0369a1}
+.plan-sum strong{font-weight:900;font-size:18px;color:#0369a1}
+.lbl{display:block;font-size:13px;font-weight:600;color:#374151;margin:10px 0 4px}
+.inp{width:100%;height:46px;border:1.5px solid #e2e8f0;border-radius:10px;padding:0 12px;font-size:15px;color:#0f172a;background:#fff;outline:none;font-family:inherit}
+.g2{display:-ms-grid;display:grid;-ms-grid-columns:1fr 10px 1fr;grid-template-columns:1fr 1fr;gap:10px}
+.card-sec{margin-top:14px;padding-top:14px;border-top:1px solid #e2e8f0}
+.card-sec-title{font-size:12px;font-weight:700;color:#64748b;letter-spacing:.06em;text-transform:uppercase;margin-bottom:10px}
+.sub-btn{width:100%;min-height:52px;margin-top:14px;border:none;border-radius:12px;color:#fff;font-size:16px;font-weight:700;cursor:pointer;display:-webkit-box;display:-ms-flexbox;display:flex;-webkit-box-align:center;-ms-flex-align:center;align-items:center;-webkit-box-pack:center;-ms-flex-pack:center;justify-content:center;gap:8px;font-family:inherit}
+.bk-btn{width:100%;min-height:44px;margin-top:8px;border:1.5px solid #e2e8f0;border-radius:12px;background:transparent;color:#64748b;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit}
+.err{display:block;color:#dc2626;font-size:13px;font-weight:600;margin-top:10px;min-height:16px}
+.pmt-card{background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:22px;box-shadow:0 8px 24px rgba(15,46,93,.09);text-align:center}
+.pmt-card h2{font-size:20px;font-weight:900;color:#0f172a;margin-bottom:6px}
+.pmt-card .sub{font-size:14px;color:#64748b;margin-bottom:16px}
+.qr-img{width:200px;height:200px;border-radius:12px;border:2px solid #e2e8f0;display:block;margin:0 auto 14px}
+.pix-code{background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:10px 12px;font-family:monospace;font-size:11px;color:#475569;word-break:break-all;text-align:left;max-height:72px;overflow:auto;margin-bottom:12px}
+.cp-btn{width:100%;min-height:48px;border:none;border-radius:12px;background:#2563eb;color:#fff;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit}
+.vchr-card{background:#fff;border:1px solid #e2e8f0;border-radius:20px;padding:24px 20px;box-shadow:0 8px 24px rgba(15,46,93,.09)}
+.vchr-card h2{font-size:22px;font-weight:900;color:#0f172a;margin-bottom:4px}
+.vchr-card .sub{font-size:14px;color:#64748b;margin-bottom:16px;line-height:1.5}
+#s-vchr.on{display:-webkit-box;display:-ms-flexbox;display:flex;-webkit-box-orient:vertical;-webkit-box-direction:normal;-ms-flex-direction:column;flex-direction:column;min-height:100svh;min-height:100vh;max-width:100%;padding:0 0 32px}
+.vchr-hdr{text-align:center;padding:28px 16px 20px;flex-shrink:0;background:rgba(255,255,255,0.88);border-bottom:1px solid rgba(37,99,235,0.10)}
+.vchr-hdr img{max-width:160px;max-height:62px;object-fit:contain;display:block;margin:0 auto}
+.vchr-hdr p{color:#64748b;font-size:13px;margin-top:8px;line-height:1.4}
+.vchr-body{-webkit-box-flex:1;-ms-flex:1;flex:1;display:-webkit-box;display:-ms-flexbox;display:flex;-webkit-box-orient:vertical;-webkit-box-direction:normal;-ms-flex-direction:column;flex-direction:column;-webkit-box-pack:center;-ms-flex-pack:center;justify-content:center;padding:20px 16px;width:100%;max-width:480px;margin:0 auto;-webkit-box-sizing:border-box;box-sizing:border-box}
+.hid{display:none!important}
+.demo-modal-overlay{display:none;position:fixed;inset:0;z-index:100;background:rgba(15,23,42,.55);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);align-items:center;justify-content:center;padding:20px}
+.demo-modal-overlay.open{display:flex}
+.demo-modal{background:#fff;border-radius:20px;padding:32px 24px 24px;max-width:400px;width:100%;text-align:center;box-shadow:0 24px 64px rgba(15,23,42,.22);animation:dmIn .25s ease}
+@keyframes dmIn{from{transform:scale(.92);opacity:0}to{transform:scale(1);opacity:1}}
+.demo-modal .dm-icon{font-size:52px;display:block;margin-bottom:14px}
+.demo-modal h2{font-size:21px;font-weight:900;color:#0f172a;margin-bottom:8px}
+.demo-modal p{font-size:14px;color:#64748b;line-height:1.65;margin-bottom:6px}
+.demo-modal ul{list-style:none;margin:14px 0 20px;display:flex;flex-direction:column;gap:8px}
+.demo-modal ul li{background:#f0f9ff;border:1px solid #bae6fd;border-radius:10px;padding:9px 14px;font-size:13px;color:#0369a1;font-weight:600;text-align:left}
+.demo-modal .dm-btn{width:100%;min-height:50px;border:none;border-radius:12px;background:#2563eb;color:#fff;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit}
+.demo-ok-card{background:#fff;border:1px solid #e2e8f0;border-radius:20px;padding:32px 24px;text-align:center;box-shadow:0 8px 24px rgba(15,46,93,.09)}
+.demo-ok-card .icon{font-size:52px;display:block;margin-bottom:12px}
+.demo-ok-card h2{font-size:22px;font-weight:900;color:#0f172a;margin-bottom:6px}
+.demo-ok-card .sub{font-size:14px;color:#64748b;line-height:1.6;margin-bottom:20px}
+.consent-row{display:-webkit-box;display:-ms-flexbox;display:flex;-webkit-box-align:flex-start;-ms-flex-align:flex-start;align-items:flex-start;gap:10px;margin:14px 0 0;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:10px 12px}
+.consent-row input[type=checkbox]{margin-top:2px;width:18px;height:18px;-webkit-box-flex:0;-ms-flex-negative:0;flex-shrink:0;cursor:pointer;accent-color:#2563eb}
+.consent-row label{font-size:13px;color:#374151;line-height:1.5;cursor:pointer}
+.consent-row a{color:#2563eb;text-decoration:underline}
+.data-notice{font-size:12px;color:#64748b;text-align:center;margin:10px 0 0;line-height:1.5}
+.data-notice a{color:#2563eb;text-decoration:underline}
+.temp-btn{width:100%;min-height:60px;border:none;border-radius:14px;background:linear-gradient(135deg,#059669 0%,#10b981 100%);color:#fff;font-size:17px;font-weight:800;cursor:pointer;font-family:inherit;margin-top:12px;display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 4px 18px rgba(5,150,105,.38);letter-spacing:.01em}
+.temp-btn:disabled{opacity:.45;cursor:not-allowed}
+.temp-btn:hover:not(:disabled){background:linear-gradient(135deg,#047857 0%,#059669 100%)}
+.temp-timer{font-size:12px;font-weight:700;text-align:center;margin-top:6px;padding:5px 10px;border-radius:8px;display:none}
+.temp-timer.active{display:block;color:#0369a1;background:rgba(3,105,161,.08)}
+.temp-timer.expired{display:block;color:#dc2626;background:rgba(220,38,38,.06)}
+.temp-btn-ios{width:100%;min-height:62px;border:none;border-radius:16px;background:linear-gradient(135deg,#059669 0%,#10b981 100%);color:#fff;font-size:18px;font-weight:900;cursor:pointer;font-family:inherit;margin-top:14px;display:flex;align-items:center;justify-content:center;gap:10px;letter-spacing:.01em;animation:pulse-ios 1.8s ease-in-out infinite}
+.pix-blocked{margin-top:14px;border:2px solid #ef4444;border-radius:16px;overflow:hidden;background:#fff;text-align:left}
+.pix-blocked .pb-row{display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border-bottom:1px dashed #fecaca}
+.pix-blocked .pb-row strong{display:block;color:#dc2626;font-size:15px;margin-bottom:3px}
+.pix-blocked .pb-row p{margin:0;font-size:13px;color:#7f1d1d;line-height:1.45}
+.pix-blocked .pb-ic{flex:0 0 38px;width:38px;height:38px;border-radius:50%;background:#fee2e2;display:flex;align-items:center;justify-content:center;font-size:18px}
+.pix-blocked .pb-ic-img{flex:0 0 62px;width:62px;height:62px;border-radius:12px;object-fit:cover;border:1px solid #fecaca;box-shadow:0 2px 6px rgba(0,0,0,.15)}
+.pix-blocked .pb-tip{padding:12px 16px;font-size:12px;color:#7f1d1d;background:#fff1f2;border-bottom:1px dashed #fecaca;text-align:center;line-height:1.5}
+.pix-blocked .pb-footer{background:#dc2626;color:#fff;font-weight:700;font-size:13px;text-align:center;padding:13px 16px;line-height:1.4}
+@keyframes pulse-ios{0%,100%{box-shadow:0 6px 20px rgba(5,150,105,.45)}50%{box-shadow:0 6px 32px rgba(5,150,105,.75),0 0 0 7px rgba(5,150,105,.18)}}
+</style>
+</head>
+<body>
+
+
+<!-- MODAL DEMO -->
+<div class="demo-modal-overlay" id="demo-overlay">
+  <div class="demo-modal">
+    <span class="dm-icon">&#x1F9EA;</span>
+    <h2>Ambiente de Demonstracao</h2>
+    <p>Bem-vindo ao portal de demonstracao! Aqui voce pode testar o fluxo completo de pagamento sem realizar nenhuma cobranca real.</p>
+    <ul>
+      <li>&#x2705; Escolha um plano de exemplo</li>
+      <li>&#x2705; Campos preenchidos automaticamente</li>
+      <li>&#x2705; Pagamento simulado em segundos</li>
+      <li>&#x1F6AB; Nenhum valor sera cobrado</li>
+    </ul>
+    <button class="dm-btn" onclick="document.getElementById('demo-overlay').classList.remove('open')">Entendido, quero testar!</button>
+  </div>
+</div>
+
+
+<!-- TELA: PLANOS -->
+<div id="s-plans" class="scr on">
+  <div class="hdr">
+    <img src="/LOGOMARCA-512-x-400-px.png" alt="Demo Hotspot">
+    <p>Escolha um plano e pague via Pix, cartao, voucher para liberar o acesso.</p>
+    <span class="secure-pill"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg> Ambiente seguro</span>
+    <a href="/privacidade" target="_blank" rel="noopener" style="display:inline-block;font-size:12px;color:#64748b;margin-top:6px;text-decoration:underline">Politica de Privacidade</a>
+  </div>
+  <div class="sec-hd"><span class="sec-line"></span><h2>Escolha seu plano</h2><span class="sec-line"></span></div>
+  <p class="sec-sub">Arraste para ver mais opcoes.</p>
+  <div class="carousel-wrap">
+    <button type="button" class="arrow arrow-l" id="arrL">&#8249;</button>
+    <div class="plan-list" id="planList"><button type="button" class="plan-card" data-id="demo-1h" data-name="1 Hora" data-price="R$ 5,00" data-accent="#22d3ee">
+  
+  <span class="plan-wifi" style="color:#22d3ee"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><circle cx="12" cy="20" r="1.5" fill="currentColor" stroke="none"/></svg></span>
+  <strong class="plan-name">1 Hora</strong>
+  <span class="plan-sub">Navegacao liberada</span>
+  <span class="plan-div"></span>
+  <span class="plan-price" style="color:#22d3ee">R$ 5,00</span>
+  <span class="plan-btn">Escolher</span>
+</button>
+<button type="button" class="plan-card" data-id="demo-3d" data-name="3 Dias" data-price="R$ 19,90" data-accent="#fb7185">
+  <span class="plan-badge" style="background:#fb7185">&#9733; DESTAQUE</span>
+  <span class="plan-wifi" style="color:#fb7185"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><circle cx="12" cy="20" r="1.5" fill="currentColor" stroke="none"/></svg></span>
+  <strong class="plan-name">3 Dias</strong>
+  <span class="plan-sub">Navegacao liberada</span>
+  <span class="plan-div"></span>
+  <span class="plan-price" style="color:#fb7185">R$ 19,90</span>
+  <span class="plan-btn">Escolher</span>
+</button>
+<button type="button" class="plan-card" data-id="demo-6h" data-name="6 Horas" data-price="R$ 10,00" data-accent="#a78bfa">
+  <span class="plan-badge" style="background:#a78bfa">&#9733; MAIS VENDIDO</span>
+  <span class="plan-wifi" style="color:#a78bfa"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><circle cx="12" cy="20" r="1.5" fill="currentColor" stroke="none"/></svg></span>
+  <strong class="plan-name">6 Horas</strong>
+  <span class="plan-sub">Navegacao liberada</span>
+  <span class="plan-div"></span>
+  <span class="plan-price" style="color:#a78bfa">R$ 10,00</span>
+  <span class="plan-btn">Escolher</span>
+</button>
+<button type="button" class="plan-card" data-id="demo-12h" data-name="12 Horas" data-price="R$ 13,00" data-accent="#34d399">
+  <span class="plan-badge" style="background:#34d399">&#9733; MELHOR CUSTO BENEFICIO</span>
+  <span class="plan-wifi" style="color:#34d399"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><circle cx="12" cy="20" r="1.5" fill="currentColor" stroke="none"/></svg></span>
+  <strong class="plan-name">12 Horas</strong>
+  <span class="plan-sub">Navegacao liberada</span>
+  <span class="plan-div"></span>
+  <span class="plan-price" style="color:#34d399">R$ 13,00</span>
+  <span class="plan-btn">Escolher</span>
+</button>
+<button type="button" class="plan-card" data-id="demo-24h" data-name="24 Horas" data-price="R$ 15,00" data-accent="#f59e0b">
+  <span class="plan-badge" style="background:#f59e0b">&#9733; MAIS COMPRADO</span>
+  <span class="plan-wifi" style="color:#f59e0b"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><circle cx="12" cy="20" r="1.5" fill="currentColor" stroke="none"/></svg></span>
+  <strong class="plan-name">24 Horas</strong>
+  <span class="plan-sub">Navegacao liberada</span>
+  <span class="plan-div"></span>
+  <span class="plan-price" style="color:#f59e0b">R$ 15,00</span>
+  <span class="plan-btn">Escolher</span>
+</button></div>
+    <button type="button" class="arrow arrow-r" id="arrR">&#8250;</button>
+  </div>
+  <div class="paybar">
+    <div class="paybar-info" id="pb-info">
+      <small>Selecione um plano acima</small>
+      <strong>Pix, cartao, voucher</strong>
+    </div>
+    <div class="paybar-btns">
+      <button type="button" class="pay-btn pay-pix" onclick="openCo('pix')"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg> PIX</button>
+      <button type="button" class="pay-btn pay-card" onclick="openCo('card')"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg> CARTAO</button>
+      <button type="button" class="pay-btn pay-vchr" onclick="openCo('voucher')"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/><line x1="12" y1="12" x2="12" y2="16"/><line x1="10" y1="14" x2="14" y2="14"/></svg> VOUCHER</button>
+    </div>
+  </div>
+</div>
+
+<!-- TELA: CHECKOUT (PIX / CARTAO) -->
+<div id="s-co" class="scr">
+  <div class="co-card">
+    <h2 id="co-title">Seus dados</h2>
+    <p class="sub" id="co-sub">O acesso sera liberado apos confirmacao do Pix.</p>
+    <div class="plan-sum"><span id="co-pname"></span><strong id="co-pprice"></strong></div>
+    <label class="lbl">Nome completo</label>
+    <input class="inp" id="co-name" placeholder="Seu nome" autocomplete="name">
+    <label class="lbl">WhatsApp</label>
+    <input class="inp" id="co-phone" placeholder="(00) 00000-0000" type="tel" autocomplete="tel">
+    <label class="lbl">CPF</label>
+    <input class="inp" id="co-cpf" placeholder="000.000.000-00" autocomplete="off">
+    <div id="co-ew" class="hid">
+      <label class="lbl">E-mail</label>
+      <input class="inp" id="co-email" placeholder="seu@email.com" type="email" autocomplete="email">
+    </div>
+    <div id="co-cw" class="card-sec hid">
+      <p class="card-sec-title">Dados do cartao</p>
+      <label class="lbl">Numero do cartao</label>
+      <input class="inp" id="co-cnum" placeholder="0000 0000 0000 0000" inputmode="numeric" autocomplete="cc-number">
+      <label class="lbl">Nome no cartao</label>
+      <input class="inp" id="co-cname" placeholder="NOME IGUAL AO CARTAO" autocomplete="cc-name">
+      <div class="g2">
+        <div><label class="lbl">Validade (MM/AA)</label><input class="inp" id="co-cexp" placeholder="MM/AA" inputmode="numeric" autocomplete="cc-exp"></div>
+        <div><label class="lbl">CVV</label><input class="inp" id="co-ccvv" placeholder="123" inputmode="numeric" autocomplete="cc-csc"></div>
+      </div>
+      <div class="g2">
+        <div><label class="lbl">CEP do titular</label><input class="inp" id="co-ccep" placeholder="00000-000" inputmode="numeric"></div>
+        <div><label class="lbl">Numero</label><input class="inp" id="co-caddr" placeholder="Ex: 100"></div>
+      </div>
+    </div>
+    <div class="consent-row">
+      <input type="checkbox" id="co-consent">
+      <label for="co-consent">Li e concordo com a <a href="/privacidade" target="_blank" rel="noopener">Politica de Privacidade</a>. Meus dados (nome, CPF/CNPJ e telefone) serao usados para processar o pagamento e liberar o acesso Wi-Fi.</label>
+    </div>
+    <div class="consent-row">
+      <input type="checkbox" id="co-age">
+      <label for="co-age">Confirmo que tenho 18 anos ou mais.</label>
+    </div>
+    <p class="data-notice">Seus dados serao compartilhados com a processadora de pagamentos (Asaas / MercadoPago) para completar a transacao. <a href="/privacidade" target="_blank" rel="noopener">Saiba mais</a>.</p>
+    <span class="err" id="co-err"></span>
+    <button type="button" class="sub-btn" id="co-sb" style="background:#15b883"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="3" height="3"/><line x1="18" y1="14" x2="21" y2="14"/><line x1="21" y1="17" x2="21" y2="21"/><line x1="18" y1="21" x2="21" y2="21"/></svg> Gerar Pix</button>
+    <button type="button" class="bk-btn" onclick="showScr('s-plans')">&#8249; Voltar aos planos</button>
+  </div>
+</div>
+
+<!-- TELA: PIX QR CODE -->
+<div id="s-pmt" class="scr">
+  <div class="pmt-card">
+    <h2>Aguardando pagamento</h2>
+    <p class="sub">Escaneie o QR Code ou copie o codigo Pix para liberar o acesso automaticamente.</p>
+    <img id="pmt-qr" src="" alt="QR Code Pix" class="qr-img hid">
+    <div id="pmt-code" class="pix-code hid"></div>
+    <div id="pmt-blocked" class="pix-blocked hid">
+      <div class="pb-row"><span class="pb-ic">&#x1F512;</span><div><strong>Acesso bloqueado</strong><p>Seu acesso a internet foi bloqueado por exceder o limite de Pix nao pago.</p></div></div>
+      <div class="pb-row"><img src="/pix-blocked-scan.png" alt="" class="pb-ic-img"><div><strong>Para liberar seu acesso:</strong><p>Escaneie o QR Code acima e pague o valor via Pix usando <b>outro aparelho</b>.</p></div></div>
+      <div class="pb-tip"><b>&#x1F4A1; Dica:</b> Abra o app do seu banco ou carteira digital em outro celular e escaneie o QR Code para pagar.</div>
+      <div class="pb-footer">&#x2705; Apos a confirmacao do pagamento, seu acesso sera liberado automaticamente.</div>
+    </div>
+    <button type="button" class="cp-btn" id="pmt-cp">Copiar codigo Pix</button>
+    <p id="pmt-ios-hint" class="hid" style="font-size:12px;color:#92400e;background:#fffbeb;border:1px solid #fde68a;border-radius:8px;padding:9px 11px;margin-top:8px;text-align:left;line-height:1.5">&#x26A1; Copie o codigo Pix acima e clique em <strong>LIBERAR</strong>. Sua internet e liberada imediatamente. Pague no banco em ate <strong>3 minutos</strong> — se nao confirmar, a conexao e encerrada automaticamente.</p>
+    <button type="button" class="temp-btn" id="pmt-temp-btn">&#x1F513; Liberar acesso para pagar</button>
+    <p id="pmt-timer" class="temp-timer"></p>
+    <p id="pmt-msg" style="display:none;color:#16a34a;font-size:13px;margin-top:8px;text-align:center">Codigo copiado! Cole no app do seu banco (Pix Copia e Cola).</p>
+    <button type="button" class="bk-btn" style="margin-top:10px" onclick="backToPlans()">Trocar plano</button>
+    
+  </div>
+</div>
+
+<!-- TELA: DEMO OK -->
+<div id="s-demo-ok" class="scr">
+  <div class="demo-ok-card">
+    <span class="icon">&#x2705;</span>
+    <h2>Pagamento Confirmado!</h2>
+    <p class="sub">Simulacao concluida com sucesso. Em uma conexao real, o acesso Wi-Fi seria liberado automaticamente agora.<br><br>Redirecionando em <span id="demo-countdown">3</span>s...</p>
+    <button type="button" class="bk-btn" onclick="backToPlans()">&#8249; Voltar ao inicio</button>
+  </div>
+</div>
+
+<!-- TELA: VOUCHER -->
+<div id="s-vchr" class="scr">
+  <div class="vchr-hdr">
+    <img src="/LOGOMARCA-512-x-400-px.png" alt="Demo Hotspot">
+    <p>Use seu voucher para liberar o acesso Wi-Fi.</p>
+  </div>
+  <div class="vchr-body">
+    <div class="vchr-card">
+      <h2>Conectar com Voucher</h2>
+      <p class="sub">Digite o codigo de acesso do seu voucher para liberar a internet.</p>
+      <label class="lbl">Codigo de acesso</label>
+      <input class="inp" id="vc-user" placeholder="Codigo de acesso" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false">
+      
+      <span class="err" id="vc-err"></span>
+      <button type="button" class="sub-btn" id="vc-btn" style="background:#7c3aed"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/><line x1="12" y1="12" x2="12" y2="16"/><line x1="10" y1="14" x2="14" y2="14"/></svg> Conectar</button>
+      
+      <button type="button" class="bk-btn" onclick="showScr('s-plans')">&#8249; Voltar aos planos</button>
+    </div>
+  </div>
+</div>
+
+<script>
+var D={"params":{"t":null,"rb":null,"mac":null,"ip":null,"linkLogin":null,"linkOrig":null,"hotspotId":null,"vcode":null},"brand":{"logoUrl":"/LOGOMARCA-512-x-400-px.png","name":"Demo Hotspot"},"voucherAuthMode":"code_only","pixPaymentTimeoutMinutes":3,"mikrotikEnabled":true,"isDemo":true,"clientBaseEnabled":false};
+var state={plan:null,method:null,payment:null,token:null,poll:null,redir:false,preauthBlocked:false};
+
+function el(id){return document.getElementById(id)}
+function showScr(id){
+  var all=['s-plans','s-co','s-pmt','s-vchr','s-demo-ok'];
+  for(var i=0;i<all.length;i++){
+    var e=el(all[i]);
+    if(!e)continue;
+    e.className=e.className.replace(/\bon\b/,'').trim()+(all[i]===id?' on':'');
+  }
+  try{window.scrollTo(0,0)}catch(e){}
+}
+function escH(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+function digs(v){return String(v||'').replace(/\D/g,'')}
+
+var cards=[].slice.call(document.querySelectorAll('.plan-card'));
+for(var i=0;i<cards.length;i++){
+  (function(c){
+    c.addEventListener('click',function(){
+      for(var j=0;j<cards.length;j++)cards[j].className=cards[j].className.replace(/\bsel\b/,'').trim();
+      c.className+=' sel';
+      state.plan={id:c.getAttribute('data-id'),name:c.getAttribute('data-name'),price:c.getAttribute('data-price')};
+      var info=el('pb-info');
+      if(info)info.innerHTML='<small>Plano selecionado</small><strong>'+escH(state.plan.name)+' — '+escH(state.plan.price)+'</strong>';
+    });
+  })(cards[i]);
+}
+
+el('arrL').addEventListener('click',function(){var l=el('planList');if(l)l.scrollBy({left:-270,behavior:'smooth'})});
+el('arrR').addEventListener('click',function(){var l=el('planList');if(l)l.scrollBy({left:270,behavior:'smooth'})});
+function centerSecondPlan(){var list=el('planList');if(!list)return;var cards=list.querySelectorAll('.plan-card');if(cards.length<2)return;var card=cards[1];list.scrollLeft=Math.max(0,card.offsetLeft-(list.clientWidth-card.offsetWidth)/2)}
+requestAnimationFrame(centerSecondPlan);
+
+function requirePlan(){
+  if(!state.plan){
+    var info=el('pb-info');
+    if(info)info.innerHTML='<small style="color:#dc2626">Selecione um plano primeiro</small><strong>Pix, cartao ou voucher</strong>';
+    return false;
+  }
+  return true;
+}
+
+function openCo(method){
+  if(method!=='voucher'&&!requirePlan())return;
+  state.method=method;
+  if(method==='voucher'){
+    if(D.isDemo){var info=el('pb-info');if(info)info.innerHTML='<small style="color:#b45309">Modo demonstracao: voucher nao disponivel</small><strong>Use Pix para simular</strong>';return;}
+    el('vc-err').textContent='';
+    el('vc-user').value='';
+    if(el('vc-pass'))el('vc-pass').value='';
+    showScr('s-vchr');
+    return;
+  }
+  el('co-title').textContent=method==='card'?'Dados do pagamento':'Seus dados';
+  el('co-sub').textContent=D.isDemo
+    ?(method==='card'?'[DEMO] Simulacao de pagamento com cartao.':'[DEMO] Clique em Gerar Pix para simular o pagamento.')
+    :(method==='card'?'Preencha seus dados e as informacoes do cartao para liberar o acesso.':'O acesso sera liberado automaticamente apos a confirmacao do Pix.');
+  el('co-pname').textContent=state.plan.name;
+  el('co-pprice').textContent=state.plan.price;
+  el('co-err').textContent='';
+  var emailWrap=el('co-ew');var cardWrap=el('co-cw');var sb=el('co-sb');
+  if(method==='card'){
+    emailWrap.className='';cardWrap.className='card-sec';
+    sb.style.background='#1678f2';sb.innerHTML='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg> Pagar com Cartao';
+  }else{
+    emailWrap.className='hid';cardWrap.className='card-sec hid';
+    sb.style.background='#15b883';sb.innerHTML='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="3" height="3"/><line x1="18" y1="14" x2="21" y2="14"/><line x1="21" y1="17" x2="21" y2="21"/><line x1="18" y1="21" x2="21" y2="21"/></svg> Gerar Pix';
+  }
+  if(D.isDemo){
+    el('co-name').value='Demo Cliente';
+    el('co-phone').value='+55 11 99999-9999';
+    el('co-cpf').value='123.456.789-09';
+    if(method==='card'){
+      el('co-email').value='demo@exemplo.com';
+      el('co-cnum').value='4111 1111 1111 1111';
+      el('co-cname').value='DEMO CLIENTE';
+      el('co-cexp').value='12/30';
+      el('co-ccvv').value='123';
+      el('co-ccep').value='01310-100';
+      el('co-caddr').value='100';
+    }
+    var cc=el('co-consent');if(cc)cc.checked=true;
+    var ca=el('co-age');if(ca)ca.checked=true;
+  }
+  showScr('s-co');
+}
+
+el('vc-btn').addEventListener('click',function(){
+  var codeOnly=D.voucherAuthMode==='code_only';
+  var user=(el('vc-user').value||'').trim().toLowerCase();
+  var pass=codeOnly?'':((el('vc-pass').value||'').trim());
+  var errEl=el('vc-err');
+  if(!user){errEl.textContent=codeOnly?'Informe o codigo de acesso.':'Informe o usuario do voucher.';return}
+  if(!codeOnly&&!pass){errEl.textContent='Informe a senha do voucher.';return}
+  if(!D.params.linkLogin){errEl.textContent='Link de login nao disponivel. Reconecte ao Wi-Fi.';return}
+  errEl.textContent='';
+  var btn=el('vc-btn');
+  btn.disabled=true;
+  btn.textContent='Verificando...';
+  function doLogin(finalPass){
+    var sep=D.params.linkLogin.indexOf('?')>=0?'&':'?';
+    var dst=encodeURIComponent(D.params.linkOrig||'https://www.google.com');
+    var loginUrl=D.params.linkLogin+sep+'username='+encodeURIComponent(user)+'&password='+encodeURIComponent(finalPass)+'&dst='+dst;
+    window.location.href=loginUrl;
+  }
+  var payload={username:user,mac:D.params.mac,ip:D.params.ip};
+  if(!codeOnly)payload.password=pass;
+  if(D.params.rb)payload.rb=D.params.rb;
+  if(tenantParam())payload.tenantId=tenantParam();
+  // Marca o voucher como usado no banco (contabilidade), depois redireciona
+  // independente do resultado — o MikroTik e quem valida as credenciais.
+  xhr('POST','/api/portal/voucher-used',payload,function(res){
+    if(codeOnly){
+      if(!res||!res.ok||!res.password){btn.disabled=false;btn.textContent='Conectar';errEl.textContent='Codigo de acesso invalido.';return}
+      doLogin(res.password);return;
+    }
+    doLogin(pass);
+  },function(msg){
+    if(codeOnly){btn.disabled=false;btn.textContent='Conectar';errEl.textContent=msg||'Codigo de acesso invalido.';return}
+    doLogin(pass);
+  });
+});
+
+// "Ja sou cliente" (Base de Clientes): abre o campo de CPF abaixo do botao
+// Conectar e libera acesso gratuito quando o CPF esta na base do provedor.
+(function(){
+  var tog=el('cb-toggle');
+  if(!tog)return;
+  tog.addEventListener('click',function(){
+    var box=el('cb-box');
+    if(!box)return;
+    box.classList.toggle('hid');
+    if(!box.classList.contains('hid')){var i=el('cb-cpf');if(i)i.focus()}
+  });
+  var cpfIn=el('cb-cpf');
+  cpfIn.addEventListener('input',function(){
+    var r=this.value.replace(/\D/g,'').slice(0,11);
+    var out=r;
+    if(r.length>9)out=r.slice(0,3)+'.'+r.slice(3,6)+'.'+r.slice(6,9)+'-'+r.slice(9);
+    else if(r.length>6)out=r.slice(0,3)+'.'+r.slice(3,6)+'.'+r.slice(6);
+    else if(r.length>3)out=r.slice(0,3)+'.'+r.slice(3);
+    this.value=out;
+  });
+  el('cb-btn').addEventListener('click',function(){
+    var cpf=(el('cb-cpf').value||'').replace(/\D/g,'');
+    var errEl=el('cb-err');
+    if(cpf.length!==11){errEl.textContent='Digite os 11 numeros do CPF.';return}
+    if(!D.params.linkLogin){errEl.textContent='Link de login nao disponivel. Reconecte ao Wi-Fi.';return}
+    errEl.textContent='';
+    var btn=el('cb-btn');btn.disabled=true;btn.textContent='Verificando...';
+    var payload={cpf:cpf,mac:D.params.mac,ip:D.params.ip};
+    if(D.params.rb)payload.rb=D.params.rb;
+    xhr('POST','/api/portal/client-base',payload,function(res){
+      if(!res||!res.ok||!res.username||!res.password){btn.disabled=false;btn.textContent='Conectar';errEl.textContent='Nao foi possivel liberar o acesso.';return}
+      var sep=D.params.linkLogin.indexOf('?')>=0?'&':'?';
+      var dst=encodeURIComponent(D.params.linkOrig||'https://www.google.com');
+      window.location.href=D.params.linkLogin+sep+'username='+encodeURIComponent(res.username)+'&password='+encodeURIComponent(res.password)+'&dst='+dst;
+    },function(msg){btn.disabled=false;btn.textContent='Conectar';errEl.textContent=msg||'CPF nao encontrado na base de clientes.';});
+  });
+})();
+
+// Voucher veio pelo QR Code impresso: abre a tela, preenche o codigo e ja envia
+// sozinho (so envia automatico se ja estiver na tela do captive portal de verdade,
+// com o link de login do MikroTik disponivel — senao so deixa preenchido).
+if(D.params.vcode){
+  openCo('voucher');
+  var vcAutoInput=el('vc-user');
+  if(vcAutoInput)vcAutoInput.value=D.params.vcode;
+  if(D.params.linkLogin){
+    setTimeout(function(){var b=el('vc-btn');if(b)b.click()},300);
+  }
+}
+
+el('co-cnum').addEventListener('input',function(){
+  var r=this.value.replace(/\D/g,'').slice(0,16);
+  this.value=r.replace(/(.{4})/g,'$1 ').trim();
+});
+el('co-cexp').addEventListener('input',function(){
+  var r=this.value.replace(/\D/g,'').slice(0,4);
+  this.value=r.length>2?r.slice(0,2)+'/'+r.slice(2):r;
+});
+el('co-ccep').addEventListener('input',function(){
+  var r=this.value.replace(/\D/g,'').slice(0,8);
+  this.value=r.length>5?r.slice(0,5)+'-'+r.slice(5):r;
+});
+
+function tenantParam(){return (D.params&&D.params.t)||''}
+function apiPath(path){
+  var t=tenantParam();
+  if(t&&path==='/api/payments')return path+'?t='+encodeURIComponent(t);
+  return path;
+}
+
+function xhr(m,u,b,ok,fail){
+  var r=new XMLHttpRequest();
+  r.open(m,u,true);
+  r.setRequestHeader('Content-Type','application/json');
+  r.onreadystatechange=function(){
+    if(r.readyState!==4)return;
+    var j={};
+    try{j=r.responseText?JSON.parse(r.responseText):{}}catch(e){}
+    if(r.status>=200&&r.status<300)ok(j);else fail(j.error||'Erro ao comunicar com o servidor.');
+  };
+  r.onerror=function(){fail('Falha de conexao. Tente novamente.')};
+  r.send(b?JSON.stringify(b):null);
+}
+
+el('co-sb').addEventListener('click',function(){
+  var phone=digs(el('co-phone').value);
+  if((phone.length===10||phone.length===11)&&phone.indexOf('55')!==0)phone='55'+phone;
+  var cpf=digs(el('co-cpf').value);
+  var err='';
+  if(!el('co-name').value.trim()||el('co-name').value.trim().length<2)err='Informe seu nome.';
+  else if(phone.length<12||phone.length>13)err='Informe um WhatsApp valido (com DDD).';
+  else if(cpf.length!==11&&cpf.length!==14)err='Informe CPF ou CNPJ valido.';
+  if(!err&&state.method==='card'){
+    if(!el('co-email').value||el('co-email').value.indexOf('@')<0)err='Informe um e-mail valido.';
+    else if(el('co-cnum').value.replace(/\s/g,'').length<13)err='Numero de cartao invalido.';
+    else if(!el('co-cname').value.trim())err='Informe o nome no cartao.';
+    else if(el('co-cexp').value.indexOf('/')<0)err='Validade invalida. Use MM/AA.';
+    else if(digs(el('co-ccvv').value).length<3)err='CVV invalido.';
+    else if(digs(el('co-ccep').value).length<8)err='Informe o CEP do titular.';
+    else if(!el('co-caddr').value.trim())err='Informe o numero do endereco.';
+  }
+  if(!err&&!el('co-consent').checked)err='Aceite a Politica de Privacidade para continuar.';
+  if(!err&&!el('co-age').checked)err='Confirme que voce tem 18 anos ou mais para continuar.';
+  if(err){el('co-err').textContent=err;return}
+  el('co-err').textContent='';
+  var sb=el('co-sb');
+  sb.disabled=true;sb.textContent='Aguarde...';
+
+  if(D.isDemo){
+    setTimeout(function(){
+      sb.disabled=false;
+      var pqr=el('pmt-qr');if(pqr)pqr.className='qr-img hid';
+      var pcode=el('pmt-code');
+      if(pcode){pcode.textContent='00020101021226930014BR.GOV.BCB.PIX2571qrcode.demo.hotspot/v2/cobv/SIMULACAO0005204000053039865404'+state.plan.price.replace(/[^0-9,]/g,'').replace(',','.')+'5802BR5920HOTSPOT DEMO WIFI6009SAO PAULO62070503***6304ABCD';pcode.className='pix-code';}
+      var pcp=el('pmt-cp');if(pcp)pcp.className='cp-btn';
+      var pmsg=el('pmt-msg');if(pmsg){pmsg.style.display='block';pmsg.style.color='#0369a1';pmsg.textContent='Simulando confirmacao do pagamento...';}
+      var pdemo=el('pmt-demo');if(pdemo)pdemo.className='hid';
+      showScr('s-pmt');
+      setTimeout(function(){showScr('s-demo-ok');},1500);
+    },1000);
+    return;
+  }
+
+  var body={planId:state.plan.id,name:el('co-name').value.trim(),phone:phone,cpfCnpj:cpf,
+    mac:D.params.mac,ip:D.params.ip,
+    linkLogin:D.params.linkLogin,linkOrig:D.params.linkOrig,
+    hotspotId:D.params.hotspotId,routerId:D.params.rb,tenantId:tenantParam(),
+    paymentMethod:state.method==='card'?'credit_card':'pix'};
+  if(state.method==='card'){
+    var exp=el('co-cexp').value.split('/');
+    body.email=el('co-email').value;
+    body.cardNumber=el('co-cnum').value.replace(/\s/g,'');
+    body.cardHolderName=el('co-cname').value;
+    body.cardExpiryMonth=exp[0]||'';
+    body.cardExpiryYear=exp[1]&&exp[1].length===2?'20'+exp[1]:exp[1]||'';
+    body.cardCvv=digs(el('co-ccvv').value);
+    body.cardPostalCode=el('co-ccep').value;
+    body.cardAddressNumber=el('co-caddr').value;
+  }
+  xhr('POST',apiPath('/api/payments'),body,function(res){
+    sb.disabled=false;
+    if(state.method==='card'){
+      if(res.payment&&res.payment.status==='CONFIRMED'){
+        state.payment=res.payment;state.token=res.payment.clientToken||null;
+        if(res.payment.session&&res.payment.session.status==='ACTIVE'){
+          // Provisao ja concluida: mostra confirmacao e redireciona apos 1.5s
+          sb.disabled=true;sb.style.background='#059669';sb.innerHTML='&#x2714; Pagamento aprovado!';
+          var coErr=el('co-err');if(coErr){coErr.style.color='#059669';coErr.textContent='Acesso liberado! Redirecionando...';}
+          setTimeout(function(){goConnected(res.payment.session);},1500);
+        }else{
+          // Provisao pendente (RB demorou): vai para tela de espera e faz polling
+          var pqr=el('pmt-qr');if(pqr)pqr.className='qr-img hid';
+          var pcode=el('pmt-code');if(pcode)pcode.className='pix-code hid';
+          var pcp=el('pmt-cp');if(pcp)pcp.className='cp-btn hid';
+          var ph2=document.querySelector('#s-pmt h2');
+          var psub=document.querySelector('#s-pmt .sub');
+          if(ph2)ph2.textContent='Pagamento aprovado!';
+          if(psub)psub.textContent='Aguarde, estamos liberando seu acesso na rede...';
+          var pmsg=el('pmt-msg');
+          if(pmsg){pmsg.style.display='block';pmsg.style.color='#0369a1';pmsg.textContent='Cartao aprovado! Conectando na rede...';}
+          showScr('s-pmt');startPoll();
+        }
+        return;
+      }
+      el('co-err').textContent=res.error||'Pagamento nao confirmado. Verifique os dados do cartao.';
+      sb.innerHTML='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg> Pagar com Cartao';return;
+    }
+    if(!res.payment){el('co-err').textContent=res.error||'Nao foi possivel processar.';sb.innerHTML='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="3" height="3"/><line x1="18" y1="14" x2="21" y2="14"/><line x1="21" y1="17" x2="21" y2="21"/><line x1="18" y1="21" x2="21" y2="21"/></svg> Gerar Pix';return}
+    state.payment=res.payment;state.token=res.payment.clientToken||null;
+    state.preauthBlocked=!!res.payment.preauthBlocked;
+    var qr=el('pmt-qr');var code=el('pmt-code');
+    var payload=res.payment.qrCodePayload||'';
+    var providerImg=res.payment.qrCodeImage||'';
+    var generatedImg=payload?'/api/portal/qr?p='+encodeURIComponent(payload):'';
+    var src=providerImg||generatedImg;
+    if(src&&qr){
+      var qrDone=false;var triedGenerated=false;
+      function showQr(){qrDone=true;qr.className='qr-img';}
+      function fallbackQr(){if(qrDone)return;if(providerImg&&generatedImg&&!triedGenerated){triedGenerated=true;qr.src=generatedImg;return}showQr();}
+      qr.onload=showQr;qr.onerror=fallbackQr;qr.src=src;setTimeout(fallbackQr,6000);
+    }else if(qr){qr.className='qr-img hid';}
+    if(res.payment.qrCodePayload){code.textContent=res.payment.qrCodePayload;code.className='pix-code'}else{code.className='pix-code hid'}
+    applyPreauthUi();
+    showScr('s-pmt');
+    startPoll();
+  },function(msg){
+    sb.disabled=false;
+    sb.innerHTML=state.method==='card'?'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg> Pagar com Cartao':'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="3" height="3"/><line x1="18" y1="14" x2="21" y2="14"/><line x1="21" y1="17" x2="21" y2="21"/><line x1="18" y1="21" x2="21" y2="21"/></svg> Gerar Pix';
+    el('co-err').textContent=msg;
+  });
+});
+
+var pollCount=0;
+function startPoll(){if(state.poll)clearInterval(state.poll);pollCount=0;checkStatus();state.poll=setInterval(checkStatus,2500)}
+function checkStatus(){
+  if(!state.payment||state.redir)return;
+  pollCount++;
+  var u='/api/payments/status/'+encodeURIComponent(state.payment.id)+(state.token?'?token='+encodeURIComponent(state.token):'');
+  xhr('GET',u,null,function(res){
+    // So redireciona quando a sessao esta realmente ATIVA no MikroTik
+    if(res.session&&res.session.status==='ACTIVE'){goConnected(res.session);return;}
+    // Pagamento confirmado mas provisionamento ainda rodando
+    if(res.status==='CONFIRMED'){
+      var msg=el('pmt-msg');
+      if(msg){msg.style.display='block';msg.style.color='#0369a1';msg.textContent='Pagamento confirmado! Liberando acesso na rede...';}
+      // Apos ~25s sem provisionar, exibe erro
+      if(pollCount>10){
+        if(state.poll)clearInterval(state.poll);
+        if(msg){msg.style.color='#dc2626';msg.textContent='Falha ao liberar acesso. Entre em contato com o provedor.';}
+      }
+    }
+    if(res.status==='CANCELLED'||res.status==='EXPIRED'){
+      if(state.poll)clearInterval(state.poll);
+      var msg=el('pmt-msg');
+      if(msg){msg.style.display='block';msg.style.color='#dc2626';msg.textContent='Pagamento cancelado ou expirado.';}
+    }
+  },function(){});
+}
+function checkStatusOnResume(){
+  if(document.hidden||!state.payment||state.redir)return;
+  checkStatus();
+}
+document.addEventListener('visibilitychange',checkStatusOnResume);
+window.addEventListener('focus',checkStatusOnResume);
+
+function buildLogin(session){
+  if(!session)return null;
+  if(session.loginUrl&&session.loginUrl.indexOf('username=')>=0&&session.loginUrl.indexOf('password=')>=0)return session.loginUrl;
+  if(!D.params.linkLogin||!session.username||!session.password)return null;
+  var sep=D.params.linkLogin.indexOf('?')>=0?'&':'?';
+  return D.params.linkLogin+sep+'username='+encodeURIComponent(session.username)+'&password='+encodeURIComponent(session.password)+'&dst='+encodeURIComponent('https://www.google.com');
+}
+
+function goConnected(session){
+  if(state.redir)return;
+  state.redir=true;
+  if(state.poll)clearInterval(state.poll);
+  try{
+    if(session&&session.id){
+      sessionStorage.setItem('_nhLastLoginAttempt',JSON.stringify({id:session.id,ts:Date.now()}));
+    }
+  }catch(e){}
+  var hasMk=(!!(D.params.linkLogin)||(session&&!!(session.loginUrl)))&&D.mikrotikEnabled;
+  var login=hasMk?buildLogin(session):null;
+  var dest=login?'/portal/connected?login='+encodeURIComponent(login):'/portal/connected';
+  window.location.href=dest;
+}
+
+function goLoginDirect(session){
+  if(state.redir)return;
+  state.redir=true;
+  if(state.poll)clearInterval(state.poll);
+  try{
+    if(session&&session.id){
+      sessionStorage.setItem('_nhLastLoginAttempt',JSON.stringify({id:session.id,ts:Date.now()}));
+    }
+  }catch(e){}
+  var hasMk=(!!(D.params.linkLogin)||(session&&!!(session.loginUrl)))&&D.mikrotikEnabled;
+  var login=hasMk?buildLogin(session):null;
+  // Navegacao real (top-level) para a URL de login do MikroTik, que ja inclui
+  // dst=https://www.google.com (buildLogin/buildHotspotLoginUrl). O MikroTik
+  // autentica o cliente e redireciona (302) direto pro Google. Um pixel em
+  // segundo plano (Image/fetch) NAO funciona aqui: o Captive Network Assistant
+  // do iOS bloqueia esse tipo de requisicao para o walled garden, entao o
+  // MikroTik nunca autentica e o Google falha com "nao foi possivel conectar".
+  window.location.href=login||'https://www.google.com';
+}
+
+el('pmt-cp').addEventListener('click',function(){
+  var code=el('pmt-code');if(!code||!code.textContent)return;
+  var text=code.textContent;var btn=el('pmt-cp');var msg=el('pmt-msg');
+  function done(){
+    btn.style.display='none';
+    if(state.preauthBlocked){
+      // Limite de Pix sem pagamento estourado: nao mostra o botao LIBERAR,
+      // so o pagamento confirmado libera o acesso.
+      if(msg){msg.style.display='block';msg.style.color='#0369a1';msg.textContent='Codigo copiado! Pague no app do seu banco para liberar o acesso.';}
+      return;
+    }
+    // iOS e Android: esconde o botao copiar e mostra o botao LIBERAR
+    var tb=el('pmt-temp-btn');
+    if(tb){tb.style.display='';tb.disabled=false;tb.className='temp-btn-ios';tb.innerHTML='&#x26A1; LIBERAR INTERNET PARA PAGAR';}
+  }
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done).catch(fb);
+  }else{fb()}
+  function fb(){var ta=document.createElement('textarea');ta.value=text;ta.style.cssText='position:fixed;left:-9999px';document.body.appendChild(ta);ta.select();try{document.execCommand('copy')}catch(e){}document.body.removeChild(ta);done()}
+});
+
+
+function startDemoCountdown(){
+  var n=3;var cd=el('demo-countdown');
+  var t=setInterval(function(){
+    n--;if(cd)cd.textContent=String(n);
+    if(n<=0){clearInterval(t);window.location.href='https://www.google.com';}
+  },1000);
+}
+if(D.isDemo){
+  var _origShowScr=showScr;
+  showScr=function(id){_origShowScr(id);if(id==='s-demo-ok')startDemoCountdown();};
+  var overlay=el('demo-overlay');
+  if(overlay)overlay.classList.add('open');
+}
+
+// Restaura estado do PIX apos redirect de login temporario no MikroTik
+(function(){
+  try{
+    var s=sessionStorage.getItem('_pndPmt');
+    if(!s)return;
+    sessionStorage.removeItem('_pndPmt');
+    var d=JSON.parse(s);
+    if(!d||!d.id)return;
+    window.location.replace('https://www.google.com');
+  }catch(e){}
+})();
+
+// Detecta sessao ja ATIVA (device voltou apos bypass expirar, pagamento ja confirmado)
+// Envia direto para o login/destino para evitar o flash da tela /portal/connected no iOS.
+(function(){
+  try{
+    if(D.isDemo||state.payment||state.redir)return;
+    var mac=D.params.mac,t=tenantParam();
+    if(!mac||!t)return;
+    xhr('GET','/api/portal/active-session?mac='+encodeURIComponent(mac)+'&t='+encodeURIComponent(t),null,function(res){
+      if(res&&res.blocked&&res.blocked.until){
+        window.location.replace('/portal/blocked?until='+encodeURIComponent(res.blocked.until)+'&back='+encodeURIComponent(window.location.href));
+        return;
+      }
+      if(res&&res.session&&res.session.username&&res.session.password&&!state.redir){
+        try{
+          var last=JSON.parse(sessionStorage.getItem('_nhLastLoginAttempt')||'null');
+          if(last&&last.id===res.session.id&&(Date.now()-Number(last.ts||0))<60000)return;
+        }catch(e){}
+        goLoginDirect(res.session);
+      }
+    },function(){});
+  }catch(e){}
+})();
+
+var PREAUTH_HINT_HTML='&#x26A1; Copie o codigo Pix acima e clique em <strong>LIBERAR</strong>. Sua internet e liberada imediatamente. Pague no banco em ate <strong>'+D.pixPaymentTimeoutMinutes+' minutos</strong> — se nao confirmar, a conexao e encerrada automaticamente.';
+function applyPreauthUi(){
+  var h=el('pmt-ios-hint');
+  var tb=el('pmt-temp-btn');
+  var bp=el('pmt-blocked');
+  var ttl=document.querySelector('#s-pmt h2');
+  var sub=document.querySelector('#s-pmt .sub');
+  var code=el('pmt-code');
+  var cp=el('pmt-cp');
+  var demo=el('pmt-demo');
+  if(state.preauthBlocked){
+    // Limite de Pix sem pagamento estourado para este cliente/dispositivo:
+    // tela fica reduzida a QR Code + aviso vermelho de bloqueio.
+    if(ttl)ttl.className='hid';
+    if(sub)sub.className='sub hid';
+    if(code)code.className='pix-code hid';
+    if(cp)cp.className='cp-btn hid';
+    if(demo)demo.className='cp-btn hid';
+    if(h)h.className='hid';
+    if(bp)bp.className='pix-blocked';
+    if(tb)tb.style.display='none';
+  }else{
+    if(ttl)ttl.className='';
+    if(sub)sub.className='sub';
+    if(cp)cp.className='cp-btn';
+    if(demo)demo.className='cp-btn';
+    if(h){h.innerHTML=PREAUTH_HINT_HTML;h.className=h.className.replace(/\bhid\b/g,'').trim();}
+    if(bp)bp.className='pix-blocked hid';
+    // Botao LIBERAR fica oculto ate o cliente copiar o codigo Pix
+    if(tb)tb.style.display='none';
+  }
+}
+applyPreauthUi();
+
+var tempGranted=false;
+var tempBtn=el('pmt-temp-btn');
+if(tempBtn){
+  tempBtn.addEventListener('click',function(){
+    if(!state.payment||tempGranted||D.isDemo||state.preauthBlocked)return;
+    tempGranted=true;tempBtn.disabled=true;
+    tempBtn.className='temp-btn-ios';tempBtn.innerHTML='&#x23F3; Liberando acesso...';
+    var m=el('pmt-msg');
+    if(m){m.style.display='block';m.style.color='#0369a1';m.textContent='Aguarde, estamos liberando seu acesso...';}
+    xhr('POST','/api/portal/preauth',{paymentId:state.payment.id,mac:D.params.mac,ip:D.params.ip},function(res){
+      if(res.ok){
+        try{
+          sessionStorage.setItem('_pndPmt',JSON.stringify({
+            id:state.payment.id,
+            qcp:state.payment.qrCodePayload||null,
+            tok:state.token||null
+          }));
+        }catch(e){}
+        goLoginDirect({
+          id:res.id||null,
+          username:res.username,
+          password:res.password,
+          loginUrl:res.loginUrl||null,
+          status:'WAITING_PAYMENT'
+        });
+      }else{
+        tempGranted=false;tempBtn.disabled=false;
+        tempBtn.className='temp-btn-ios';tempBtn.innerHTML='&#x26A1; LIBERAR INTERNET PARA PAGAR';
+        if(m){m.style.display='block';m.style.color='#dc2626';m.textContent=res.error||'Nao foi possivel liberar. Tente novamente.';}
+      }
+    },function(err){
+      tempGranted=false;tempBtn.disabled=false;
+      tempBtn.className='temp-btn-ios';tempBtn.innerHTML='&#x26A1; LIBERAR INTERNET PARA PAGAR';
+      if(m){m.style.display='block';m.style.color='#dc2626';m.textContent=err||'Falha de conexao. Verifique o sinal e tente novamente.';}
+    });
+  });
+}
+function backToPlans(){if(state.poll)clearInterval(state.poll);pollCount=0;state.payment=null;state.token=null;state.redir=false;state.preauthBlocked=false;tempGranted=false;showScr('s-plans')}
+</script>
+</body>
+</html>
